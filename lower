@@ -1,0 +1,43 @@
+function strtolowerUTF8($str) {
+    $result = '';
+    $i = 0;
+    $len = strlen($str);
+    
+    while ($i < $len) {
+        $byte1 = ord($str[$i]);
+        
+        // Однобайтовые символы (ASCII)
+        if ($byte1 < 0x80) {
+            if ($byte1 >= 65 && $byte1 <= 90) { // A-Z
+                $result .= chr($byte1 + 32);
+            } else {
+                $result .= $str[$i];
+            }
+            $i++;
+        }
+        // Двухбайтовые символы UTF-8 (кириллица)
+        elseif ($byte1 >= 0xD0 && $byte1 <= 0xDF) {
+            $byte2 = ord($str[$i + 1]);
+            
+            // Русские заглавные буквы А-Я (кроме Ё)
+            if ($byte1 == 0xD0 && $byte2 >= 0x90 && $byte2 <= 0xAF) {
+                $result .= $str[$i] . chr($byte2 + 32);
+            }
+            // Буква Ё
+            elseif ($byte1 == 0xD0 && $byte2 == 0x81) {
+                $result .= "\xD1\x91"; // ё
+            }
+            else {
+                $result .= $str[$i] . $str[$i + 1];
+            }
+            $i += 2;
+        }
+        else {
+            // Пропускаем другие многобайтовые символы
+            $result .= $str[$i];
+            $i++;
+        }
+    }
+    
+    return $result;
+}
